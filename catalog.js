@@ -1,5 +1,5 @@
 // Cez Live Server (iný port) posielame požiadavky na Node server na porte 3000.
-const API = location.port === "3000" ? "" : "http://localhost:3000";
+const API = location.port === "3000" ? "" : `http://${location.hostname || "localhost"}:3000`;
 
 const listMessage = document.querySelector("#list-message");
 const booksList = document.querySelector("#books-list");

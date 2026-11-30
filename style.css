@@ -258,6 +258,46 @@ table.data td input { min-width: 6em; padding: 6px 8px; }
 .msg-ok { color: #1e7b34; }
 .msg-err { color: #c62828; }
 
+/* ---------- Cvičenie 11: stav v topbare, modul Výstupy ---------- */
+.topbar-stav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #d8daf0; font-size: 0.95rem; }
+.topbar-stav button { padding: 6px 14px; font-size: 0.9rem; }
+.topbar-stav a { color: #fff; }
+#stavPrihlasenia { display: inline-flex; align-items: center; gap: 4px; }
+.vystupy-tlacidla { display: flex; flex-wrap: wrap; gap: 10px; }
+.vystupy-tlacidla button { padding: 10px 16px; font-size: 0.95rem; }
+button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; background: var(--muted); }
+
+/* ---------- Cvičenie 11: tmavý režim (trieda dark-mode na body, uložená v localStorage) ---------- */
+body.dark-mode {
+    background-color: #1e293b;
+    color: #f8fafc;
+    /* prepíšeme farebné premenné – všetky prvky, ktoré ich používajú, stmavnú naraz */
+    --bg: #1e293b;
+    --surface: #273449;
+    --ink: #f8fafc;
+    --muted: #cbd5e1;
+    --line: #475569;
+    --primary: #6366f1;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+body.dark-mode table {
+    border-color: #475569;
+}
+body.dark-mode .topbar { background: #0f172a; }
+body.dark-mode main a { color: #a5b4fc; }
+body.dark-mode table.data tbody tr:nth-child(even) { background: #2f3d55; }
+body.dark-mode table.data tbody tr:hover { background: #3b4a66; }
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea,
+body.dark-mode input:focus,
+body.dark-mode select:focus,
+body.dark-mode textarea:focus { background: #0f172a; color: var(--ink); }
+body.dark-mode .js-output { background: #2f3d55; }
+body.dark-mode .msg-ok { color: #86efac; }
+body.dark-mode .msg-err,
+body.dark-mode .form-error { color: #fca5a5; }
+
 /* ---------- pätička ---------- */
 .footer { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 24px 0; }
 

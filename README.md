@@ -26,3 +26,17 @@ vyhľadávať podľa názvu alebo autora a zoraďovať podľa ľubovoľného st�
 - Heslá sa ukladajú do tabuľky `pouzivatelia` iba ako bcrypt hash (knižnica `bcryptjs`, cost factor 10).
 
 Ukážkoví používatelia v exporte databázy (heslo `tajne123`): `jan.novak@example.com`, `eva.kovacova@example.com`.
+
+## Cvičenie 11: cookies, localStorage, výpožičky a modul Výstupy
+
+- **HttpOnly cookie:** po prihlásení server nastaví cookie `user_id` (`httpOnly`, `sameSite: lax`, 1 hodina).
+  `GET /api/me` vráti prihláseného používateľa, `POST /api/odhlasenie` cookie vymaže.
+  Stav prihlásenia a tlačidlo „Odhlásiť“ sú v topbare na každej stránke.
+- **localStorage:** tmavý režim (`tema`) a posledná zostava v module Výstupy (`poslednyVystup`).
+- **Výpožičky:** tabuľka `vypozicky`, stĺpce `pocet_kusov` a `kategoria` v `knihy` (príkazy v `cvicenie11.sql`).
+  `POST /api/vypozicky` (tlačidlo „Požičať“ v Správe kníh), `PATCH /api/vypozicky/:id/vratit`,
+  `DELETE /api/vypozicky/vratene` (tlačidlá „Vrátiť“ a „Vymazať vrátené“ pri zostave 5).
+- **Modul Výstupy** (`vystupy.html`): 5 SQL zostáv cez `GET /api/vystupy/:typ`
+  (AND, OR s zátvorkami, IN + BETWEEN, IS NOT NULL, JOIN s cookie).
+
+Testovacie výpožičky patria používateľovi `jan.novak@example.com` (heslo `tajne123`).

@@ -1,6 +1,7 @@
 /* ============================================================
    app.js – globálny JavaScript
    1) vloženie topbar.html na každú podstránku
+   1b) Cvičenie 11: tmavý režim (localStorage) a stav prihlásenia (HttpOnly cookie)
     2) scripty z podstránky javasript.html
    ============================================================ */
 
@@ -18,10 +19,15 @@ const FALLBACK_TOPBAR = `
         <li><a href="list.html">Zoznamy</a></li>
         <li><a href="javasript.html">JavaScript</a></li>
         <li><a href="katalog.html">Knihy</a></li>
+        <li><a href="vystupy.html">Výstupy (SQL)</a></li>
         <li><a href="pouzivatelia.html">Používatelia</a></li>
         <li><a href="registracia.html">Registrácia</a></li>
         <li><a href="prihlasenie.html">Prihlásenie</a></li>
     </ul>
+    <div class="topbar-stav">
+        <button id="temaBtn" type="button">Tmavý režim</button>
+        <span id="stavPrihlasenia" style="margin-left: 12px;"></span>
+    </div>
 </nav>`;
 
 function insertTopbar(html) {
@@ -36,14 +42,97 @@ function insertTopbar(html) {
     });
 }
 
+/* ---------- 1b) Cvičenie 11: správa stavu ---------- */
+
+// Adresa Node servera (pri Live Serveri beží stránka na inom porte ako API).
+const API_SERVER = location.port === "3000" ? "" : `http://${location.hostname || "localhost"}:3000`;
+
+// Tému obnovíme hneď, ešte pred načítaním topbaru, aby stránka nepreblikla na svetlo.
+if (localStorage.getItem("tema") === "dark") {
+    document.body.classList.add("dark-mode");
+}
+
+function nastavTextTemy(temaBtn) {
+    temaBtn.textContent = document.body.classList.contains("dark-mode") ? "Svetlý režim" : "Tmavý režim";
+}
+
+function inicializujStav() {
+    // 1. Obnovenie témy z localStorage (necitlivé nastavenie – môže byť v localStorage)
+    const ulozenaTema = localStorage.getItem("tema");
+    if (ulozenaTema === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+
+    const temaBtn = document.getElementById("temaBtn");
+    if (temaBtn) {
+        nastavTextTemy(temaBtn);
+        temaBtn.onclick = () => {
+            document.body.classList.toggle("dark-mode");
+            const jeTmavy = document.body.classList.contains("dark-mode");
+            localStorage.setItem("tema", jeTmavy ? "dark" : "light");
+            nastavTextTemy(temaBtn);
+        };
+    }
+
+    // 2. Overenie prihlásenia zo servera
+    obnovStavPrihlasenia();
+}
+
+// Zistí cez GET /api/me, kto je prihlásený. HttpOnly cookie user_id pošle prehliadač
+// automaticky (credentials: "include"), JavaScript ju sám prečítať nevie.
+function obnovStavPrihlasenia() {
+    const stavEl = document.getElementById("stavPrihlasenia");
+    if (!stavEl) return;
+
+    fetch(`${API_SERVER}/api/me`, { credentials: "include" })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+            stavEl.replaceChildren();
+
+            if (data && data.prihlaseny) {
+                // textContent namiesto innerHTML – meno z databázy sa nevykoná ako HTML
+                const meno = document.createElement("strong");
+                meno.textContent = data.pouzivatel.meno;
+                stavEl.append("Prihlásený: ", meno, " ");
+
+                const odhlasitBtn = document.createElement("button");
+                odhlasitBtn.type = "button";
+                odhlasitBtn.textContent = "Odhlásiť";
+                odhlasitBtn.onclick = () => {
+                    fetch(`${API_SERVER}/api/odhlasenie`, { method: "POST", credentials: "include" })
+                        .then(() => {
+                            sessionStorage.removeItem("prihlasenyPouzivatel");
+                            location.reload();
+                        });
+                };
+                stavEl.appendChild(odhlasitBtn);
+            } else {
+                // Cookie chýba alebo vypršala – zabudneme aj meno uložené pri prihlásení
+                sessionStorage.removeItem("prihlasenyPouzivatel");
+                const odkaz = document.createElement("a");
+                odkaz.href = "prihlasenie.html";
+                odkaz.textContent = "Neprihlásený";
+                stavEl.appendChild(odkaz);
+            }
+        })
+        .catch(() => {
+            // Node server nebeží – stav prihlásenia nevieme zistiť
+            stavEl.textContent = "";
+        });
+}
+
+// Topbar sa načítava asynchrónne, preto inicializujStav() voláme až po jeho vložení do stránky.
 fetch("topbar.html")
     .then(function (response) {
         if (!response.ok) throw new Error("topbar.html sa nepodarilo načítať");
         return response.text();
     })
-    .then(insertTopbar)
     .catch(function () {
-        insertTopbar(FALLBACK_TOPBAR);
+        return FALLBACK_TOPBAR;
+    })
+    .then(function (html) {
+        insertTopbar(html);
+        inicializujStav();
     });
 
 /* ---------- 2) Scripty z javasript.html ---------- */

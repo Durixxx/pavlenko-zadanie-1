@@ -1,5 +1,5 @@
 // Cez Live Server (iný port) posielame požiadavky na Node server na porte 3000.
-const API = location.port === "3000" ? "" : "http://localhost:3000";
+const API = location.port === "3000" ? "" : `http://${location.hostname || "localhost"}:3000`;
 
 const form = document.getElementById("registraciaForm");
 const spravaEl = document.getElementById("sprava");

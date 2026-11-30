@@ -1,5 +1,5 @@
 // Cez Live Server (iný port) posielame požiadavky na Node server na porte 3000.
-const API = location.port === "3000" ? "" : "http://localhost:3000";
+const API = location.port === "3000" ? "" : `http://${location.hostname || "localhost"}:3000`;
 
 const formular = document.querySelector("#formular");
 const zoznamKnih = document.querySelector("#zoznam-knih");
@@ -46,7 +46,7 @@ async function nacitajKnihy() {
         if (knihy.length === 0) {
             const riadok = document.createElement("tr");
             const bunka = document.createElement("td");
-            bunka.colSpan = 6;
+            bunka.colSpan = 7;
             bunka.textContent = hladat.trim()
                 ? "Hľadanému výrazu nezodpovedá žiadna kniha."
                 : "V databáze zatiaľ nie sú žiadne knihy.";
@@ -62,6 +62,7 @@ async function nacitajKnihy() {
             pridajBunku(riadok, kniha.autor);
             pridajBunku(riadok, kniha.rok);
             pridajBunku(riadok, Number(kniha.cena).toFixed(2));
+            pridajBunku(riadok, kniha.pocet_kusov); // Cvičenie 11: počet kusov na sklade
 
             const akcia = document.createElement("td");
             akcia.className = "book-actions";
@@ -81,7 +82,14 @@ async function nacitajKnihy() {
             tlacidloVymazat.textContent = "Vymazať";
             tlacidloVymazat.addEventListener("click", () => vymazKnihu(kniha));
 
-            akcia.append(tlacidloUpravit, tlacidloZmenit, tlacidloVymazat);
+            // Cvičenie 11: požičanie knihy – kto si ju požičia, zistí server z HttpOnly cookie
+            const pozicatBtn = document.createElement("button");
+            pozicatBtn.type = "button";
+            pozicatBtn.textContent = "Požičať";
+            pozicatBtn.disabled = kniha.pocet_kusov <= 0;
+            pozicatBtn.onclick = () => pozicatKnihu(kniha);
+
+            akcia.append(pozicatBtn, tlacidloUpravit, tlacidloZmenit, tlacidloVymazat);
             riadok.append(akcia);
             zoznamKnih.append(riadok);
         }
@@ -91,7 +99,7 @@ async function nacitajKnihy() {
         zoznamKnih.replaceChildren();
         const riadok = document.createElement("tr");
         const bunka = document.createElement("td");
-        bunka.colSpan = 6;
+        bunka.colSpan = 7;
         bunka.textContent = "Skontrolujte, či je spustený server a databáza.";
         riadok.append(bunka);
         zoznamKnih.append(riadok);
@@ -169,8 +177,28 @@ function upravitKnihu(kniha, riadok) {
         });
     }
 
-    bunky[5].replaceChildren(ulozit, zrusit);
+    bunky[6].replaceChildren(ulozit, zrusit);
     poleNazov.focus();
+}
+
+// Cvičenie 11: POST /api/vypozicky – server zníži počet kusov a zapíše výpožičku
+async function pozicatKnihu(kniha) {
+    chyba.textContent = "";
+    sprava.textContent = "";
+    try {
+        const odpoved = await fetch(`${API}/api/vypozicky`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ kniha_id: kniha.id }),
+            credentials: "include" // pošle HttpOnly cookie user_id
+        });
+        const text = await textChyby(odpoved);
+        if (!odpoved.ok) throw new Error(text);
+        sprava.textContent = `${text} („${kniha.nazov}“)`;
+        await nacitajKnihy();
+    } catch (error) {
+        chyba.textContent = `Knihu sa nepodarilo požičať: ${error.message}`;
+    }
 }
 
 async function vymazKnihu(kniha) {
